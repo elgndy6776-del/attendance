@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1d1a5c"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<title>سجل الحضور والإجازات</title>
+<style>
+:root{--bg:#f6f6fa;--card:#fff;--tx:#1d1a4a;--mu:#6b6b85;--bd:#e3e3ee;--pr:#1d1a5c;--p:#1f9d62;--c:#e8890c;--r:#2f7de1;--a:#8a52d6;--s:#d9528a;--d:#cf202e;--x:#cf202e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#13122b;--card:#1d1c3d;--tx:#ececf8;--mu:#9d9cc0;--bd:#33316a;--pr:#5a55d6}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--tx)}
+body{min-height:100vh;padding-bottom:74px}
+header{position:relative;background:var(--pr);color:#fff;padding:16px;border-bottom:4px solid #cf202e;border-radius:0 0 18px 18px}
+header b{font-size:18px}header small{display:block;opacity:.85;margin-top:2px}
+#hb{position:absolute;left:12px;top:14px;border:0;border-radius:12px;padding:8px 12px;background:#fff;color:#1d1a5c;font:700 13px inherit;font-family:inherit}
+#ib{position:absolute;left:92px;top:14px;border:0;border-radius:12px;padding:8px 12px;background:#fff;color:#1d1a5c;font:700 13px inherit;font-family:inherit;display:none}
+main{padding:12px;max-width:560px;margin:auto}
+.card{background:var(--card);border:1px solid var(--bd);border-top:4px solid var(--pr);border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:0 6px 18px #1d1a5c14}
+.nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.nav button,.btn{border:0;background:var(--pr);color:#fff;border-radius:14px;padding:9px 14px;font-size:15px;font-family:inherit}
+.nav b{font-size:17px}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.wd{text-align:center;font-size:11px;color:var(--mu)}
+.day{aspect-ratio:1/1.05;border-radius:10px;border:1px solid var(--bd);background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;position:relative;font-family:inherit;color:var(--tx);padding:0}
+.day i{font-style:normal;font-size:10px;font-weight:700}
+.day.t{outline:2px solid var(--pr)}.day.w:not([data-s]){opacity:.55;border-style:dashed}
+.day[data-s]{color:#fff;border-color:transparent}
+.day[data-s=p]{background:var(--p)}.day[data-s=c]{background:var(--c)}.day[data-s=r]{background:var(--r)}.day[data-s=a]{background:var(--a)}.day[data-s=s]{background:var(--s)}.day[data-s=d]{background:var(--d)}.day[data-s=x]{background:var(--x)}.day[data-s=m]{background:#b7791f}.day[data-s=h]{background:#0f9aa8}.day[data-s=o]{background:#8b8fb3}
+.ot{position:absolute;top:1px;left:3px;font-size:9px;background:#0006;border-radius:6px;padding:0 3px}
+.leg{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:var(--mu);margin-top:10px}
+.leg span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--k);margin-left:4px}
+.bal{margin-bottom:12px}.bal .h{display:flex;justify-content:space-between;font-size:15px;margin-bottom:5px}
+.bar{height:9px;background:var(--bd);border-radius:6px;overflow:hidden}.bar div{height:100%;background:var(--k)}
+.row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--bd);font-size:15px}.row:last-child{border:0}
+label{display:block;font-size:13px;color:var(--mu);margin:10px 0 4px}
+input,select{width:100%;padding:11px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font-size:16px;font-family:inherit}
+.tabs{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom,0px)}
+.tabs button{flex:1;border:0;background:none;padding:12px 4px;font-size:14px;color:var(--mu);font-family:inherit}
+.tabs button.on{color:var(--pr);font-weight:700;box-shadow:inset 0 3px 0 #cf202e}@media(prefers-color-scheme:dark){.tabs button.on{color:#fff}}
+#sh{position:fixed;inset:0;background:#0007;display:none;align-items:flex-end;z-index:9}
+#sh.on{display:flex}
+#sh>div{max-height:92vh;overflow:auto;background:var(--card);width:100%;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));max-width:560px;margin:auto}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.opts button{border:0;border-radius:11px;padding:13px 6px;color:#fff;font-size:15px;font-family:inherit;background:var(--k)}
+.opts small{display:block;font-size:11px;opacity:.9}
+#toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;display:none;z-index:10;max-width:90%;text-align:center}
+.note{font-size:13px;color:var(--mu);line-height:1.7}
+</style></head><body>
+<header><button id="hb" onclick="tour(0)">❓ شرح</button><button id="ib">📲 تثبيت</button><b id="hn">سجل الحضور 2026</b><small id="hs"></small></header>
+<main id="m"></main>
+<div id="sh"><div id="shc"></div></div><div id="toast"></div>
+<nav class="tabs"><button data-t="cal">التقويم</button><button data-t="bal">الرصيد</button><button data-t="set">بياناتي</button></nav>
+<script>
+let Y=new Date().getFullYear();const MN=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+const ST={p:["حضور","var(--p)"],c:["عارضة","var(--c)"],r:["اعتيادي","var(--r)"],a:["سنوي","var(--a)"],s:["مرضي","var(--s)"],d:["غياب بخصم","var(--d)"],x:["غياب","var(--x)"],m:["مرحّلة","#b7791f"],h:["نصف يوم","#0f9aa8"],o:["راحة (غياب عادي)","#8b8fb3"]};
+const LV={c:"عارضة",r:"اعتيادي",a:"سنوي",m:"مرحّلة"};
+let S={name:"",fp:"",type:"30",days:{},hols:{},carry:{}},tab="cal",mo=new Date().getFullYear()===Y?new Date().getMonth():0;
+try{const v=localStorage.getItem("att26");if(v)S=Object.assign(S,JSON.parse(v))}catch(e){}
+const save=()=>{try{localStorage.setItem("att26",JSON.stringify(S))}catch(e){}};
+const $=s=>document.querySelector(s);
+const key=(m,d)=>Y+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0");
+const quota=()=>({c:7,a:5,r:S.type==="30"?18:9});
+function alloc(skip,yy=Y){const u={c:0,r:0,a:0,m:0};
+ for(const k in S.days){if(k===skip||+k.slice(0,4)!==yy)continue;const d=S.days[k];let t=d.s,cost=1;if(t==="h"){t=d.t;cost=.5}if(u[t]!==undefined)u[t]+=cost}
+ return{u,get cl(){return carryFor(yy)-u.m}}}
+function carryFor(yy){const c=(S.carry||{})[yy];if(c!==undefined)return +c;
+ if(!Object.keys(S.days).some(k=>+k.slice(0,4)===yy-1))return 0;
+ const u=alloc(null,yy-1).u,q=quota();return Math.max(0,(q.r-u.r)+(q.a-u.a))}
+function resetCarry(){if(S.carry)delete S.carry[Y];save();render()}
+function used(skip){return alloc(skip).u}
+function av(k,t){const a=alloc(k);return t==="m"?(+k.slice(5,7)<=3?a.cl:0):quota()[t]-a.u[t]}
+function setCarry(v){S.carry=S.carry||{};S.carry[Y]=Math.max(0,+v||0);save();render()}
+function yr(x){Y+=x;render()}
+function toast(t){const e=$("#toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",3500)}
+function render(){
+ document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===tab));
+ $("#hn").textContent=S.name?"أهلاً "+S.name:"سجل الحضور "+Y;
+ $("#hs").textContent=S.fp?"رقم البصمة: "+S.fp+" • "+(S.type==="30"?"رصيد 30 يوم":"رصيد 21 يوم"):"سجّل اسمك من تبويب «بياناتي»";
+ $("#m").innerHTML=tab==="cal"?cal():tab==="bal"?bal():set();
+ if(tab==="set")wireSet();
+}
+function cal(){
+ const first=new Date(Y,mo,1),n=new Date(Y,mo+1,0).getDate(),off=(first.getDay()+1)%7,now=new Date();
+ let h=`<div class="card"><div class="nav"><button onclick="mv(1)">›</button><b>${MN[mo]} ${Y}</b><button onclick="mv(-1)">‹</button></div><div class="grid">`;
+ ["سبت","أحد","اثنين","ثلاثاء","أربعاء","خميس","جمعة"].forEach(w=>h+=`<div class="wd">${w}</div>`);
+ for(let i=0;i<off;i++)h+="<div></div>";
+ for(let d=1;d<=n;d++){const r=S.days[key(mo,d)],t=now.getFullYear()===Y&&now.getMonth()===mo&&now.getDate()===d;
+  h+=`<button class="day${t?" t":""}${wk(d)?" w":""}" ${r?`data-s="${r.s}"`:""} onclick="op(${d})">${r&&r.ot?`<span class="ot">+${+wt(key(mo,d),r).toFixed(2)}</span>`:""}${r&&r.e?`<span class="ot" style="top:auto;bottom:1px">إذن</span>`:""}${d}${r?`<i>${ST[r.s][0].split(" ")[0]}</i>`:""}</button>`}
+ h+=`</div><div class="leg">${Object.entries(ST).map(([k,v])=>`<span style="--k:${v[1]}">${v[0]}</span>`).join("")}</div></div>`;
+ const c={};let ot=0;for(let d=1;d<=n;d++){const r=S.days[key(mo,d)];if(r){c[r.s]=(c[r.s]||0)+1;ot+=wt(key(mo,d),r)}}
+ h+=`<div class="card"><b>ملخص ${MN[mo]}</b>`+Object.keys(ST).filter(k=>c[k]).map(k=>`<div class="row"><span>${ST[k][0]}</span><b>${c[k]}</b></div>`).join("")+`${pmRow()}<div class="row"><span>ساعات الإضافي (بعد المعدل)</span><b>${+ot.toFixed(2)}</b></div></div>`;
+ return h}
+const wk=d=>[5,6].includes(new Date(Y,mo,d).getDay())||!!S.hols[key(mo,d)];
+function mv(x){mo+=x;if(mo>11){mo=0;Y++}if(mo<0){mo=11;Y--}render()}
+const dow=k=>{const p=k.split("-");return new Date(+p[0],+p[1]-1,+p[2]).getDay()};
+const rt=(k,r)=>dow(k)===5||r.hol||S.hols[k]?2:r.sh===2?1.7:1.35;
+const wt=(k,r)=>(+r.ot||0)*rt(k,r);
+function pm(){const cnt={};for(const k in S.days)if(S.days[k].e){const m=k.slice(0,7);cnt[m]=(cnt[m]||0)+1}
+ const ks=Object.keys(cnt).sort(),res={};if(!ks.length)return res;
+ let [y,m]=ks[0].split("-").map(Number);const [ey,em]=ks[ks.length-1].split("-").map(Number);let carry=0;
+ while((y<ey||(y===ey&&m<=em)||carry>0)&&y<ey+10){const id=y+"-"+String(m).padStart(2,"0"),n=cnt[id]||0,u=n+carry;res[id]={n,carry,rem:Math.max(0,2-u)};carry=Math.max(0,u-2);if(++m>12){m=1;y++}}
+ return res}
+const pmGet=id=>pm()[id]||{n:0,carry:0,rem:2};
+function pmRow(){const x=pmGet(Y+"-"+String(mo+1).padStart(2,"0"));return `<div class="row"><span>الإذن (2 في الشهر)</span><b>${x.n} • متبقي ${x.rem}${x.carry?" • خصم "+x.carry+" من الشهر اللي فات":""}</b></div>`}
+function op(d){
+ const k=key(mo,d),r=S.days[k]||{},u=used(k),q=quota(),w=wk(d),hl=!!S.hols[k],rem=t=>+av(k,t).toFixed(1);
+ const btn=(f,t)=>`<button style="--k:${ST[t][1]}" onclick="${f}('${k}','${t}')">${ST[t][0]}<small>${t==="m"&&+k.slice(5,7)>3?"متاح يناير–مارس":"متبقي "+rem(t)}</small></button>`;
+ const top=w?`<div class="opts"><button style="--k:var(--p)" onclick="if(!+$('#ot').value)$('#ot').value=8.5;pick('${k}','p')">حضور<small>8.5 ساعة أو اكتب ساعاتك تحت</small></button><button style="--k:#0f9aa8" onclick="if(!+$('#ot').value)$('#ot').value=4;pick('${k}','p')">نصف يوم<small>4 ساعات</small></button><button style="--k:#8b8fb3;grid-column:1/-1" onclick="pick('${k}','o')">غياب عادي (راحة)</button></div><div class="note">اليوم ده اختياري: الحضور بيتحسب تلقائي (يوم كامل 8.5 ساعة، نصف يوم 4 ساعات) × المعدل، ومش بيتخصم من الرصيد. الغياب العادي مش جزاء ولا خصم.</div>`:`<div class="opts"><button style="--k:var(--p)" onclick="pick('${k}','p')">حضور</button><button style="--k:var(--s)" onclick="pick('${k}','s')">مرضي</button>${["c","r","a","m"].map(t=>btn("pick",t)).join("")}<button style="--k:var(--d)" onclick="pick('${k}','d')">غياب بخصم</button><button style="--k:var(--x)" onclick="pick('${k}','x')">غياب</button><button style="--k:#0f9aa8" onclick="$('#hf').style.display='block'">نصف يوم<small>اختار النوع</small></button></div><div id="hf" style="display:none"><label>نصف يوم بيتخصم 0.5 من:</label><div class="opts" style="grid-template-columns:repeat(2,1fr)">${["c","r","a","m"].map(t=>btn("half",t)).join("")}</div></div>`;
+ $("#shc").innerHTML=`<b>${d} ${MN[mo]} ${Y}${hl?" — إجازة رسمية":w?" — إجازة أسبوعية":""}</b>${top}
+ <label>ساعات الإضافي (للحضور)</label><input id="ot" type="number" step="0.5" min="0" inputmode="decimal" value="${r.ot||""}" placeholder="0" oninput="pv('${k}')">
+ <label>الوردية</label><select id="shf" onchange="pv('${k}')"><option value="1">وردية أولى (×1.35)</option><option value="2"${r.sh===2?" selected":""}>وردية تانية (×1.70)</option></select>
+ <label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input id="ep" type="checkbox" style="width:auto"${r.e?" checked":""}>إذن ساعتين آخر اليوم (مش بيتخصم من الرصيد)</label>
+ <div class="note">الجمعة والإجازات الرسمية ×2 مهما كانت الوردية.</div>
+ <div class="row"><span>المحتسب</span><b id="pv"></b></div>
+ <div class="opts"><button style="--k:var(--mu)" onclick="clr('${k}')">مسح اليوم</button><button style="--k:var(--r)" onclick="th('${k}')">${hl?"إلغاء الإجازة الرسمية":"تحديد كإجازة رسمية"}</button><button style="--k:var(--pr);grid-column:1/-1" onclick="cl()">إغلاق</button></div>`;
+ $("#sh").classList.add("on");pv(k)}
+function pv(k){const o=+$("#ot").value||0,x=dow(k)===5||S.hols[k]?2:+$("#shf").value===2?1.7:1.35;$("#pv").textContent=o+" × "+x+" = "+(+(o*x).toFixed(2))+" ساعة"}
+function pick(k,t){
+ let note="";const o=+$("#ot").value||0;
+ if(t==="m"&&+k.slice(5,7)>3){toast("الرصيد المرحّل متاح لحد 31 مارس بس");return}
+ if(LV[t]&&av(k,t)<1){note="رصيد "+LV[t]+" خلص، اتسجل غياب بخصم";t="d"}
+ const r={s:t};if(t==="p"){if(o>0)r.ot=o;r.sh=+$("#shf").value;if($("#ep").checked)r.e=1}
+ S.days[k]=r;save();cl();render();
+ if(r.e){const x=pmGet(k.slice(0,7));if(x.n+x.carry>2)note="ده الإذن التالت: اتخصم من إذن الشهر الجاي"}
+ if(note)toast(note)}
+function half(k,t){if(t==="m"&&+k.slice(5,7)>3){toast("الرصيد المرحّل متاح لحد 31 مارس بس");return}
+ if(av(k,t)<.5){S.days[k]={s:"d",half:1};toast("رصيد "+LV[t]+" خلص، اتسجل غياب بخصم")}else S.days[k]={s:"h",t};save();cl();render()}
+function th(k){if(S.hols[k])delete S.hols[k];else S.hols[k]=1;save();cl();render();op(+k.slice(8))}
+function cl(){$("#sh").classList.remove("on")}
+$("#sh").onclick=e=>{if(e.target.id==="sh")cl()};
+function clr(k){delete S.days[k];save();cl();render()}
+function bal(){
+ const q=quota(),u=used(),tot=q.c+q.a+q.r;
+ let h=`<div class="card"><div class="nav" style="margin:0"><button onclick="yr(-1)">›</button><b>رصيد الإجازات لسنة ${Y}</b><button onclick="yr(1)">‹</button></div><div style="margin:4px 0 12px;color:var(--mu);font-size:13px">إجمالي ${tot} يوم: ${q.c} عارضة • ${q.a} سنوي • ${q.r} اعتيادي</div>`;
+ ["c","r","a"].forEach(t=>{const left=q[t]-u[t];h+=`<div class="bal" style="--k:${ST[t][1]}"><div class="h"><span>${ST[t][0]}</span><b>${left} / ${q[t]}</b></div><div class="bar"><div style="width:${Math.max(0,left/q[t]*100)}%"></div></div></div>`});
+ h+=`<div class="row"><span>إجمالي المتبقي</span><b>${["c","r","a"].reduce((s,t)=>s+q[t]-u[t],0)}</b></div></div>`;
+ const uy=alloc().u,q2=quota(),has=Object.keys(S.days).some(k=>+k.slice(0,4)===Y);
+ h+=`<div class="card"><b>هيترحّل من ${Y} إلى ${Y+1}</b>`+(has?`<div class="row"><span>اعتيادي فاضل</span><b>${+Math.max(0,q2.r-uy.r).toFixed(1)}</b></div><div class="row"><span>سنوي فاضل</span><b>${+Math.max(0,q2.a-uy.a).toFixed(1)}</b></div><div class="row"><span>إجمالي المرحّل لـ ${Y+1}</span><b>${+carryFor(Y+1).toFixed(1)}</b></div><div class="note">بيتاخد في ${Y+1} من يناير لحد 31 مارس.</div>`:`<div class="note" style="margin-top:6px">مفيش تسجيلات في ${Y} لسه.</div>`)+`</div>`;
+ const al=alloc(),cv=carryFor(Y),ex=(S.carry||{})[Y]!==undefined,exp=new Date()>=new Date(Y,3,1);
+ h+=`<div class="card"><div class="nav" style="margin:0"><button onclick="yr(-1)">›</button><b>رصيد مرحّل من ${Y-1} إلى ${Y}</b><button onclick="yr(1)">‹</button></div><div class="note" style="margin:4px 0 8px">المرحّل = اللي فضل من الاعتيادي والسنوي في آخر السنة اللي فاتت، بيتحسب لوحده. سجّل أيامه بزر «مرحّلة» لحد 31 مارس، وبعدها اللي فاضل بيروح. الرصيد الأساسي ما بيتأثرش.</div><label>عدد الأيام المرحّلة ${ex?"(معدّل يدويًا)":"(محسوب تلقائيًا)"}</label><input type="number" min="0" step="0.5" inputmode="decimal" value="${cv||""}" placeholder="0" onchange="setCarry(this.value)">${ex?`<button class="btn" style="margin-top:8px" onclick="resetCarry()">رجوع للحساب التلقائي</button>`:""}<div class="row"><span>اتاخد منه</span><b>${+(cv-al.cl).toFixed(1)}</b></div><div class="row"><span>${exp?"راح عليك":"المتبقي (لحد 31 مارس)"}</span><b>${+al.cl.toFixed(1)}</b></div></div>`;
+ const c={};let ot=0;for(const k in S.days){if(+k.slice(0,4)!==Y)continue;const r=S.days[k];c[r.s]=(c[r.s]||0)+1;ot+=wt(k,r)}
+ h+=`<div class="card"><b>إجمالي سنة ${Y}</b>`+["p","h","s","d","x","o"].map(k=>`<div class="row"><span>${ST[k][0]}</span><b>${c[k]||0}</b></div>`).join("")+`<div class="row"><span>إجمالي الأذونات</span><b>${Object.keys(S.days).filter(k=>S.days[k].e&&+k.slice(0,4)===Y).length}</b></div><div class="row"><span>ساعات الإضافي (بعد المعدل)</span><b>${+ot.toFixed(2)}</b></div></div>`;
+ return h}
+function set(){return`<div class="card"><label>الاسم</label><input id="nm" value="${S.name.replace(/"/g,"&quot;")}"><label>رقم البصمة</label><input id="fp" inputmode="numeric" value="${S.fp}"><label>نوع العامل</label><select id="ty"><option value="30"${S.type==="30"?" selected":""}>قديم — 30 يوم</option><option value="21"${S.type==="21"?" selected":""}>جديد — 21 يوم</option></select>
+<div class="note" style="margin-top:10px">التقسيم: 7 عارضة + 5 سنوي + الباقي اعتيادي (18 للقديم، 9 للجديد).</div><button class="btn" style="width:100%;margin-top:12px" id="sv">حفظ</button></div>
+<div class="card"><button class="btn" style="width:100%;background:var(--d)" id="rs">مسح كل التسجيلات</button><div class="note" style="margin-top:8px">البيانات محفوظة على هذا الجهاز والمتصفح فقط.</div></div>`}
+function wireSet(){
+ $("#sv").onclick=()=>{S.name=$("#nm").value.trim();S.fp=$("#fp").value.trim();S.type=$("#ty").value;save();tab="cal";render();toast("تم الحفظ")};
+ let sure=false;$("#rs").onclick=function(){if(!sure){sure=true;this.textContent="اضغط مرة تانية للتأكيد";return}S.days={};save();tab="cal";render()}}
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});
+let dp=null;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e});
+if(!matchMedia("(display-mode: standalone)").matches)$("#ib").style.display="block";
+$("#ib").onclick=async()=>{
+ if(dp){dp.prompt();await dp.userChoice;dp=null;return}
+ $("#shc").innerHTML=`<b>تثبيت التطبيق</b><div class="note" style="margin:8px 0 14px;line-height:2">أندرويد: دوس على النقط التلاتة ⋮ ثم «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق».<br>آيفون: دوس على زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».</div><button class="btn" style="width:100%" onclick="cl()">تمام</button>`;
+ $("#sh").classList.add("on")};
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+const TS=[
+["👋","أهلًا بيك","التطبيق ده بتسجّل فيه حضورك وساعات الإضافي وإجازاتك، وبياناتك ما بيشوفها غيرك."],
+["📝","بياناتك","من تبويب «بياناتي» اكتب اسمك ورقم البصمة، واختار قديم 30 يوم أو جديد 21 يوم، وبعدين دوس حفظ."],
+["✅","تسجيل الحضور","من «التقويم» دوس على اليوم واختار «حضور». لو سهرت، اكتب ساعات الإضافي واختار الوردية."],
+["⏱️","حساب الإضافي","بيتحسب لوحده: وردية أولى ×1.35، وردية تانية ×1.70، والجمعة والإجازات الرسمية ×2."],
+["🏖️","الإجازات","اختار عارضة أو اعتيادي أو سنوي، وعلى كل زر المتبقي. لو الرصيد خلص بيتسجل غياب بخصم."],
+["🌓","نصف يوم","بيتخصم 0.5 من النوع اللي تختاره. وفي الجمعة والسبت والإجازات الرسمية: حضور = 8.5 ساعة، ونصف يوم = 4 ساعات."],
+["🕑","إذن ساعتين","علّم عليه مع الحضور وما بيتخصمش من رصيدك. ليك إذنين في الشهر، والتالت بيتخصم من إذن الشهر الجاي."],
+["📅","الجمعة والسبت والإجازات الرسمية","اختيارية: روحت؟ دوس حضور. مروحتش؟ دوس «غياب عادي» ومفيش جزاء ولا خصم. ولتحديد يوم كإجازة رسمية دوس «تحديد كإجازة رسمية»."],
+["🔁","الرصيد المرحّل","اللي فضل من الاعتيادي والسنوي آخر السنة بيترحّل. استخدمه بزر «مرحّلة» من يناير لحد 31 مارس، وبعدها بيروح."],
+["📊","الرصيد والتثبيت","تبويب «الرصيد» فيه المتبقي من كل نوع وإجمالي الحضور والإضافي. ودوس «📲 تثبيت» فوق عشان التطبيق يتحط على شاشتك."]];
+function tour(i){
+ if(!S.toured){S.toured=1;save()}
+ const t=TS[i],last=i===TS.length-1;
+ $("#shc").innerHTML=`<div style="text-align:center;font-size:44px">${t[0]}</div><b style="display:block;text-align:center;margin:6px 0">${t[1]}</b><div style="font-size:15px;line-height:2;text-align:center">${t[2]}</div><div style="text-align:center;margin:10px 0;color:var(--mu);font-size:13px">${i+1} / ${TS.length}</div><div class="opts"><button style="--k:var(--mu)" onclick="${i?`tour(${i-1})`:"cl()"}">${i?"السابق":"تخطي"}</button><button style="--k:var(--pr)" onclick="${last?"cl()":`tour(${i+1})`}">${last?"يلا نبدأ":"التالي"}</button></div>`;
+ $("#sh").classList.add("on")}
+if(!S.name)tab="set";
+render();if(!S.toured)tour(0);
+</script></body></html>
