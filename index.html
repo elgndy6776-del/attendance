@@ -11,7 +11,8 @@ html,body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-se
 body{min-height:100vh;padding-bottom:74px}
 header{position:relative;background:var(--pr);color:#fff;padding:16px;border-bottom:4px solid #cf202e;border-radius:0 0 18px 18px}
 header b{font-size:18px}header small{display:block;opacity:.85;margin-top:2px}
-#ib{position:absolute;left:12px;top:14px;border:0;border-radius:12px;padding:8px 12px;background:#fff;color:#1d1a5c;font:700 13px inherit;font-family:inherit;display:none}
+#hb{position:absolute;left:12px;top:14px;border:0;border-radius:12px;padding:8px 12px;background:#fff;color:#1d1a5c;font:700 13px inherit;font-family:inherit}
+#ib{position:absolute;left:92px;top:14px;border:0;border-radius:12px;padding:8px 12px;background:#fff;color:#1d1a5c;font:700 13px inherit;font-family:inherit;display:none}
 main{padding:12px;max-width:560px;margin:auto}
 .card{background:var(--card);border:1px solid var(--bd);border-top:4px solid var(--pr);border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:0 6px 18px #1d1a5c14}
 .nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
@@ -44,7 +45,7 @@ input,select{width:100%;padding:11px;border:1px solid var(--bd);border-radius:10
 #toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;display:none;z-index:10;max-width:90%;text-align:center}
 .note{font-size:13px;color:var(--mu);line-height:1.7}
 </style></head><body>
-<header><button id="ib">📲 تثبيت</button><b id="hn">سجل الحضور 2026</b><small id="hs"></small></header>
+<header><button id="hb" onclick="tour(0)">❓ شرح</button><button id="ib">📲 تثبيت</button><b id="hn">سجل الحضور 2026</b><small id="hs"></small></header>
 <main id="m"></main>
 <div id="sh"><div id="shc"></div></div><div id="toast"></div>
 <nav class="tabs"><button data-t="cal">التقويم</button><button data-t="bal">الرصيد</button><button data-t="set">بياناتي</button></nav>
@@ -154,6 +155,22 @@ $("#ib").onclick=async()=>{
  $("#shc").innerHTML=`<b>تثبيت التطبيق</b><div class="note" style="margin:8px 0 14px;line-height:2">أندرويد: دوس على النقط التلاتة ⋮ ثم «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق».<br>آيفون: دوس على زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».</div><button class="btn" style="width:100%" onclick="cl()">تمام</button>`;
  $("#sh").classList.add("on")};
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+const TS=[
+["👋","أهلًا بيك","التطبيق ده بتسجّل فيه حضورك وساعات الإضافي وإجازاتك، وبياناتك ما بيشوفها غيرك."],
+["📝","بياناتك","من تبويب «بياناتي» اكتب اسمك ورقم البصمة، واختار قديم 30 يوم أو جديد 21 يوم، وبعدين دوس حفظ."],
+["✅","تسجيل الحضور","من «التقويم» دوس على اليوم واختار «حضور». لو سهرت، اكتب ساعات الإضافي واختار الوردية."],
+["⏱️","حساب الإضافي","بيتحسب لوحده: وردية أولى ×1.35، وردية تانية ×1.70، والجمعة والإجازات الرسمية ×2."],
+["🏖️","الإجازات","اختار عارضة أو اعتيادي أو سنوي، وعلى كل زر المتبقي. لو الرصيد خلص بيتسجل غياب بخصم."],
+["🌓","نصف يوم","بيتخصم 0.5 من النوع اللي تختاره. وفي الجمعة والسبت والإجازات الرسمية: حضور = 8.5 ساعة، ونصف يوم = 4 ساعات."],
+["🕑","إذن ساعتين","علّم عليه مع الحضور وما بيتخصمش من رصيدك. ليك إذنين في الشهر، والتالت بيتخصم من إذن الشهر الجاي."],
+["📅","الجمعة والسبت والإجازات الرسمية","اختيارية: روحت؟ دوس حضور. مروحتش؟ دوس «غياب عادي» ومفيش جزاء ولا خصم. ولتحديد يوم كإجازة رسمية دوس «تحديد كإجازة رسمية»."],
+["🔁","الرصيد المرحّل","اللي فضل من الاعتيادي والسنوي آخر السنة بيترحّل. استخدمه بزر «مرحّلة» من يناير لحد 31 مارس، وبعدها بيروح."],
+["📊","الرصيد والتثبيت","تبويب «الرصيد» فيه المتبقي من كل نوع وإجمالي الحضور والإضافي. ودوس «📲 تثبيت» فوق عشان التطبيق يتحط على شاشتك."]];
+function tour(i){
+ if(!S.toured){S.toured=1;save()}
+ const t=TS[i],last=i===TS.length-1;
+ $("#shc").innerHTML=`<div style="text-align:center;font-size:44px">${t[0]}</div><b style="display:block;text-align:center;margin:6px 0">${t[1]}</b><div style="font-size:15px;line-height:2;text-align:center">${t[2]}</div><div style="text-align:center;margin:10px 0;color:var(--mu);font-size:13px">${i+1} / ${TS.length}</div><div class="opts"><button style="--k:var(--mu)" onclick="${i?`tour(${i-1})`:"cl()"}">${i?"السابق":"تخطي"}</button><button style="--k:var(--pr)" onclick="${last?"cl()":`tour(${i+1})`}">${last?"يلا نبدأ":"التالي"}</button></div>`;
+ $("#sh").classList.add("on")}
 if(!S.name)tab="set";
-render();
+render();if(!S.toured)tour(0);
 </script></body></html>
