@@ -58,7 +58,7 @@ try{const v=localStorage.getItem("att26");if(v)S=Object.assign(S,JSON.parse(v))}
 const save=()=>{try{localStorage.setItem("att26",JSON.stringify(S))}catch(e){}};
 const $=s=>document.querySelector(s);
 const key=(m,d)=>Y+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0");
-const quota=()=>({c:7,a:5,r:S.type==="30"?18:9});
+const quota=()=>({c:7,a:5,r:+S.type-12});
 function alloc(skip,yy=Y){const u={c:0,r:0,a:0,m:0};
  for(const k in S.days){if(k===skip||+k.slice(0,4)!==yy)continue;const d=S.days[k];let t=d.s,cost=1;if(t==="h"){t=d.t;cost=.5}if(u[t]!==undefined)u[t]+=cost}
  return{u,get cl(){return carryFor(yy)-u.m}}}
@@ -74,7 +74,7 @@ function toast(t){const e=$("#toast");e.textContent=t;e.style.display="block";cl
 function render(){
  document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===tab));
  $("#hn").textContent=S.name?"أهلاً "+S.name:"سجل الحضور "+Y;
- $("#hs").textContent=S.fp?"رقم البصمة: "+S.fp+" • "+(S.type==="30"?"رصيد 30 يوم":"رصيد 21 يوم"):"سجّل اسمك من تبويب «بياناتي»";
+ $("#hs").textContent=S.fp?"رقم البصمة: "+S.fp+" • "+"رصيد "+S.type+" يوم":"سجّل اسمك من تبويب «بياناتي»";
  $("#m").innerHTML=tab==="cal"?cal():tab==="bal"?bal():set();
  if(tab==="set")wireSet();
 }
@@ -140,8 +140,8 @@ function bal(){
  const c={};let ot=0;for(const k in S.days){if(+k.slice(0,4)!==Y)continue;const r=S.days[k];c[r.s]=(c[r.s]||0)+1;ot+=wt(k,r)}
  h+=`<div class="card"><b>إجمالي سنة ${Y}</b>`+["p","h","s","d","x","o"].map(k=>`<div class="row"><span>${ST[k][0]}</span><b>${c[k]||0}</b></div>`).join("")+`<div class="row"><span>إجمالي الأذونات</span><b>${Object.keys(S.days).filter(k=>S.days[k].e&&+k.slice(0,4)===Y).length}</b></div><div class="row"><span>ساعات الإضافي (بعد المعدل)</span><b>${+ot.toFixed(2)}</b></div></div>`;
  return h}
-function set(){return`<div class="card"><label>الاسم</label><input id="nm" value="${S.name.replace(/"/g,"&quot;")}"><label>رقم البصمة</label><input id="fp" inputmode="numeric" value="${S.fp}"><label>نوع العامل</label><select id="ty"><option value="30"${S.type==="30"?" selected":""}>قديم — 30 يوم</option><option value="21"${S.type==="21"?" selected":""}>جديد — 21 يوم</option></select>
-<div class="note" style="margin-top:10px">التقسيم: 7 عارضة + 5 سنوي + الباقي اعتيادي (18 للقديم، 9 للجديد).</div><button class="btn" style="width:100%;margin-top:12px" id="sv">حفظ</button></div>
+function set(){return`<div class="card"><label>الاسم</label><input id="nm" value="${S.name.replace(/"/g,"&quot;")}"><label>رقم البصمة</label><input id="fp" inputmode="numeric" value="${S.fp}"><label>نوع العامل</label><select id="ty"><option value="30"${S.type==="30"?" selected":""}>قديم — 30 يوم</option><option value="45"${S.type==="45"?" selected":""}>5% — 45 يوم</option><option value="21"${S.type==="21"?" selected":""}>جديد — 21 يوم</option></select>
+<div class="note" style="margin-top:10px">التقسيم: 7 عارضة + 5 سنوي + الباقي اعتيادي (18 لرصيد 30، و9 لرصيد 21، و33 لرصيد 45).</div><button class="btn" style="width:100%;margin-top:12px" id="sv">حفظ</button></div>
 <div class="card"><button class="btn" style="width:100%;background:var(--d)" id="rs">مسح كل التسجيلات</button><div class="note" style="margin-top:8px">البيانات محفوظة على هذا الجهاز والمتصفح فقط.</div></div>`}
 function wireSet(){
  $("#sv").onclick=()=>{S.name=$("#nm").value.trim();S.fp=$("#fp").value.trim();S.type=$("#ty").value;save();tab="cal";render();toast("تم الحفظ")};
